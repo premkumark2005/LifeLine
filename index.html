@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lifeline: Blood Donor Connect</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="home.html">
+                <img src="logo.png" alt="Lifeline Logo" class="brand-logo">
+                <span>Lifeline</span>
+            </a>
+            <div class="ml-auto">
+                <button type="button" onclick="window.location.href='dashboard.html'" class="btn btn-success mr-2"
+                    id="dashboardBtn" style="display: none;">
+                    Dashboard
+                </button>
+                <button id="logoutBtn" class="btn btn-danger" style="display: none;">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Welcome Section -->
+    <header class="header-section">
+        <div class="container text-center">
+            <h1>Lifeline: Blood Donor Connect</h1>
+            <p class="lead" id="welcomeMessage"></p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="content-section">
+        <div class="container">
+            <div class="section-header text-center">
+                <h2 class="section-title">Save Lives, Donate Blood</h2>
+                <div class="section-divider"></div>
+                <p class="lead section-description">Your contribution can make a difference. Join us in our mission to
+                    provide safe and reliable blood to those in need.</p>
+            </div>
+
+            <div class="row features-section justify-content-center">
+                <div class="col-lg-4 feature-item">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <h3 class="card-title">Donor Search</h3>
+                            <p class="card-text">Need blood? Search our database of registered donors to find a match for
+                                your blood type.</p>
+                            <button class="btn btn-primary" onclick="window.open('donor-search.html', '_self')">Search
+                                Donors</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 feature-item">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <h3 class="card-title">Register as Donor</h3>
+                            <p class="card-text">Register as a blood donor and help save lives. Your donation is crucial
+                                for patients in need.</p>
+                            <button class="btn btn-primary" onclick="window.location.href='register.html'">Register
+                                Now</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 feature-item">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <h3 class="card-title">Register Blood Bank</h3>
+                            <p class="card-text">Add your blood bank to our network to help more people find blood when
+                                needed.</p>
+                            <button class="btn btn-primary" onclick="window.location.href='add-bloodbank.html'">Add Blood
+                                Bank</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-section">
+        <div class="container text-center">
+            <p>&copy; 2025 Lifeline: Blood Donor Connect. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        function checkDonorStatus() {
+            const token = localStorage.getItem('token');
+            const username = localStorage.getItem('username');
+
+            console.log('Checking auth status:', { token, username });
+
+            if (username) {
+                document.getElementById('welcomeMessage').innerText = `Welcome, ${username}`;
+            }
+
+            // Show/hide dashboard and logout buttons
+            const dashboardBtn = document.getElementById('dashboardBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+
+            if (token) {
+                dashboardBtn.style.display = 'inline-block';
+                logoutBtn.style.display = 'inline-block';
+            } else {
+                dashboardBtn.style.display = 'none';
+                logoutBtn.style.display = 'none';
+            }
+        }
+
+        // Call checkDonorStatus when the page loads
+        document.addEventListener('DOMContentLoaded', checkDonorStatus);
+
+        // Update the logout button event listener
+        document.getElementById('logoutBtn').addEventListener('click', function () {
+            localStorage.removeItem('token');
+            localStorage.removeItem('username');
+            window.location.href = 'login.html';
+        });
+    </script>
+</body>
+
+</html>

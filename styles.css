@@ -1,0 +1,757 @@
+:root {
+    --primary-color: #e74c3c;
+    --secondary-color: #34495e;
+    --accent-color: #3498db;
+    --light-color: #ecf0f1;
+    --dark-color: #2c3e50;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+    background: #f8f9fa;
+    color: #333;
+}
+.container {
+    text-align: center;
+    margin: 50px auto;
+}
+.btn {
+    padding: 10px 20px;
+    margin: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+    border-radius: 5px;
+    background-color: #007bff;
+    color: white;
+}
+.btn:hover {
+    background-color: #0056b3;
+}
+.nav {
+    display: flex;
+    justify-content: center;
+    background: #333;
+    padding: 10px;
+}
+.nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 10px;
+}
+.nav a:hover {
+    text-decoration: underline;
+}
+.request-item {
+    background: white;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+.header {
+    background: #674b4b;
+    padding: 20px;
+    text-align: center;
+    color: white;
+}
+.carousel-wrapper {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px 0;
+}
+.carousel {
+    margin-bottom: 40px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+}
+.carousel-inner {
+    max-height: 500px;
+}
+.carousel-item {
+    height: 500px;
+    transition: transform .6s ease-in-out;
+}
+.carousel-item img {
+    object-fit: cover;
+    object-position: center;
+    width: 100%;
+    height: 100%;
+}
+.carousel-caption {
+    background: rgba(0, 0, 0, 0.5);
+    padding: 20px;
+    border-radius: 10px;
+}
+.carousel-fade .carousel-item {
+    opacity: 0;
+    transition: opacity .6s ease-in-out;
+}
+.carousel-fade .carousel-item.active {
+    opacity: 1;
+}
+@media (max-width: 768px) {
+    .carousel-wrapper {
+        max-width: 100%;
+        padding: 10px;
+    }
+    .carousel-item {
+        height: 300px;
+    }
+}
+.content {
+    padding: 40px 0;
+}
+.content .row {
+    margin-top: 30px;
+}
+.content .col-md-4 {
+    margin-bottom: 30px;
+    text-align: center;
+}
+.content .img-fluid {
+    height: 250px;
+    object-fit: cover;
+    width: 100%;
+    margin-bottom: 15px;
+}
+.footer {
+    background: #de9a9a;
+    color: white;
+    padding: 10px;
+    text-align: center;
+    position: fixed;
+    width: 100%;
+    bottom: 0;
+}
+
+/* Navbar Styles */
+.navbar {
+    background-color: var(--dark-color);
+    padding: 1rem 0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-brand {
+    font-weight: 600;
+    font-size: 1.5rem;
+    color: var(--primary-color) !important;
+    margin-right: 2rem;
+}
+
+.brand-logo {
+    height: 35px;
+    margin-right: 10px;
+}
+
+.navbar-nav {
+    gap: 1rem;
+}
+
+.nav-link {
+    font-weight: 500;
+    padding: 0.5rem 1rem !important;
+    transition: color 0.3s ease;
+}
+
+.nav-link:hover {
+    color: var(--primary-color) !important;
+}
+
+.nav-link.active {
+    color: var(--primary-color) !important;
+}
+
+.nav-link.btn {
+    padding: 0.5rem 1.5rem !important;
+    border-radius: 25px;
+    border: 2px solid var(--light-color);
+    margin: 0 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.nav-link.btn:hover {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: white !important;
+}
+
+@media (max-width: 991px) {
+    .navbar-nav {
+        gap: 0.5rem;
+        text-align: center;
+        padding: 1rem 0;
+    }
+    
+    .nav-link.btn {
+        margin: 0.5rem 0;
+    }
+}
+
+/* Header Styles */
+.header-section {
+    background-color: var(--light-color);
+    padding: 3rem 0;
+    margin-bottom: 2rem;
+}
+
+.header-section h1 {
+    color: var(--dark-color);
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+/* Carousel Styles */
+.carousel-section {
+    margin-bottom: 4rem;
+}
+
+.carousel-wrapper {
+    max-width: 900px;
+    margin: 0 auto;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.carousel-item {
+    height: 450px;
+}
+
+.carousel-caption {
+    background: rgba(0, 0, 0, 0.6);
+    padding: 1.5rem;
+    border-radius: 8px;
+}
+
+/* Content Section Styles */
+.content-section {
+    padding: 5rem 0;
+    background-color: #f8f9fa;
+}
+
+.section-header {
+    margin-bottom: 4rem;
+}
+
+.section-title {
+    color: var(--dark-color);
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+}
+
+.section-divider {
+    width: 60px;
+    height: 4px;
+    background-color: var(--primary-color);
+    margin: 0 auto 1.5rem;
+    border-radius: 2px;
+}
+
+.section-description {
+    max-width: 800px;
+    margin: 0 auto;
+    color: var(--secondary-color);
+}
+
+.features-section {
+    margin: 0 -15px;
+}
+
+.feature-item {
+    padding: 15px;
+    margin-bottom: 30px;
+}
+
+.card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.card-img-wrapper {
+    height: 200px;
+    overflow: hidden;
+}
+
+.card-img-top {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.card:hover .card-img-top {
+    transform: scale(1.05);
+}
+
+.card-body {
+    padding: 2rem;
+}
+
+.card-title {
+    color: var(--dark-color);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.card-text {
+    color: var(--secondary-color);
+    margin-bottom: 1.5rem;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    padding: 0.75rem 2rem;
+    border-radius: 25px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: darken(var(--primary-color), 10%);
+    border-color: darken(var(--primary-color), 10%);
+    transform: translateY(-2px);
+}
+
+@media (max-width: 991px) {
+    .content-section {
+        padding: 4rem 0;
+    }
+    
+    .section-title {
+        font-size: 2rem;
+    }
+}
+
+@media (max-width: 767px) {
+    .content-section {
+        padding: 3rem 0;
+    }
+    
+    .feature-item {
+        margin-bottom: 20px;
+    }
+}
+
+/* Login Page Styles */
+.login-section {
+    background-color: #f8f9fa;
+    padding: 4rem 0;
+    min-height: calc(100vh - 180px);
+    display: flex;
+    align-items: center;
+}
+
+.login-card {
+    background: white;
+    padding: 2.5rem;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.login-card h2 {
+    color: var(--dark-color);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.login-card .form-control {
+    border-radius: 25px;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid #e1e1e1;
+    margin-bottom: 1rem;
+}
+
+.login-card .btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    border-radius: 25px;
+    padding: 0.75rem 2rem;
+    width: 100%;
+    font-weight: 500;
+}
+
+.login-card .form-text {
+    text-align: center;
+    color: var(--secondary-color);
+}
+
+.login-card .form-text a {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.login-card .form-text a:hover {
+    text-decoration: underline;
+}
+
+/* Signup Section Styles */
+.signup-section {
+    background-color: #f8f9fa;
+    padding: 4rem 0;
+    min-height: calc(100vh - 200px);
+}
+
+.signup-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.signup-card h2 {
+    color: var(--dark-color);
+    margin-bottom: 1.5rem;
+    text-align: center;
+    font-weight: 600;
+}
+
+.error-text {
+    color: var(--primary-color);
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+    display: none;
+}
+
+/* Form Controls */
+.form-control {
+    height: auto;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    border-radius: 25px;
+    border: 1px solid #e1e1e1;
+    background-color: white;
+    transition: all 0.3s ease;
+}
+
+select.form-control {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1em;
+    padding-right: 2.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--dark-color);
+    font-weight: 500;
+}
+
+.register-card, .signup-card {
+    padding: 2.5rem;
+    max-width: 500px;
+    margin: 2rem auto;
+}
+
+.button-group {
+    margin-top: 2rem;
+}
+
+/* Form Control Focus States */
+.form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(231, 76, 60, 0.25);
+    outline: 0;
+}
+
+select.form-control:focus {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e74c3c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+}
+
+/* Dashboard Container Styles */
+.dashboard-container {
+    display: flex;
+    align-items: center;
+}
+
+.dashboard-container .btn {
+    padding: 0.5rem 1.5rem;
+    font-weight: 500;
+    border-radius: 25px;
+    transition: all 0.3s ease;
+}
+
+.dashboard-container .btn-success:hover {
+    background-color: darken(#28a745, 10%);
+    transform: translateY(-2px);
+}
+
+.dashboard-container .btn-danger:hover {
+    background-color: darken(#dc3545, 10%);
+    transform: translateY(-2px);
+}
+
+/* Register Section Styles */
+.register-section {
+    background-color: #f8f9fa;
+    padding: 4rem 0;
+    min-height: calc(100vh - 200px);
+}
+
+.register-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.register-card h2 {
+    color: var(--dark-color);
+    font-weight: 600;
+    margin-bottom: 2rem;
+}
+
+.register-card label {
+    color: var(--secondary-color);
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.register-card .form-control {
+    border-radius: 25px;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid #e1e1e1;
+    margin-bottom: 1rem;
+}
+
+.register-card .form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(231, 76, 60, 0.25);
+}
+
+.register-card .btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    padding: 0.75rem 2rem;
+    border-radius: 25px;
+    font-weight: 500;
+    margin-top: 1rem;
+}
+
+.register-card .btn-primary:hover {
+    background-color: darken(var(--primary-color), 10%);
+    border-color: darken(var(--primary-color), 10%);
+    transform: translateY(-2px);
+}
+
+.register-card .button-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.register-card .btn-secondary {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+    border-radius: 25px;
+    padding: 0.75rem 2rem;
+    font-weight: 500;
+}
+
+.register-card .btn-secondary:hover {
+    background-color: darken(var(--secondary-color), 10%);
+    border-color: darken(var(--secondary-color), 10%);
+    transform: translateY(-2px);
+}
+
+/* Dashboard Styles */
+.dashboard-section {
+    background-color: var(--light-color);
+    padding: 3rem 0;
+    min-height: calc(100vh - 200px);
+}
+
+.dashboard-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.tab-button {
+    padding: 0.75rem 2rem;
+    border: none;
+    border-radius: 25px;
+    background: var(--secondary-color);
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.tab-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.tab-button.active {
+    background: var(--primary-color);
+}
+
+.tab-title {
+    color: var(--dark-color);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.requests-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.request-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.request-header {
+    margin-bottom: 1rem;
+}
+
+.request-header h3 {
+    color: var(--dark-color);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.urgency {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 500;
+    font-size: 0.875rem;
+}
+
+.urgency.Emergency { background-color: var(--primary-color); color: white; }
+.urgency.Urgent { background-color: #ffc107; }
+.urgency.Normal { background-color: var(--accent-color); color: white; }
+
+.status-badge {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 500;
+    font-size: 0.875rem;
+}
+
+.request-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.accept-btn, .reject-btn {
+    padding: 0.5rem 1.5rem;
+    border: none;
+    border-radius: 25px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.accept-btn {
+    background-color: var(--accent-color);
+    color: white;
+}
+
+.reject-btn {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.no-requests {
+    text-align: center;
+    color: var(--secondary-color);
+    padding: 2rem;
+    font-weight: 500;
+}
+
+/* Request Blood Section Styles */
+.request-section {
+    background-color: var(--light-color);
+    padding: 4rem 0;
+    min-height: calc(100vh - 200px);
+}
+
+.request-card {
+    background: white;
+    padding: 2.5rem;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.request-card h2 {
+    color: var(--dark-color);
+    font-weight: 600;
+    margin-bottom: 2rem;
+}
+
+.request-card label {
+    color: var(--secondary-color);
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.request-card .form-control {
+    border-radius: 25px;
+    padding: 0.75rem 1.5rem;
+}
+
+.request-card textarea.form-control {
+    border-radius: 15px;
+    resize: vertical;
+    min-height: 120px;
+}
+
+.request-card .button-group {
+    margin-top: 2rem;
+}
+
+.request-card .btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.request-card .btn-secondary {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+}

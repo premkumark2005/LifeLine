@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Donors - Lifeline</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href='https://api.mapbox.com/mapbox-gl-js/v2.9.1/mapbox-gl.css' rel='stylesheet' />
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        :root {
+            --primary-color: #e74c3c;
+            --secondary-color: #34495e;
+            --accent-color: #3498db;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --navbar-height: 76px;
+            /* Added navbar height variable */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            padding-top: var(--navbar-height);
+            /* Space for fixed navbar */
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1030;
+            height: var(--navbar-height);
+        }
+
+        #map {
+            position: fixed;
+            top: var(--navbar-height);
+            bottom: 0;
+            width: 100%;
+            z-index: 1;
+        }
+
+        .filter-container {
+            position: fixed;
+            top: calc(var(--navbar-height) + 20px);
+            /* Navbar height + padding */
+            left: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            z-index: 1031;
+            width: 300px;
+            max-height: calc(100vh - var(--navbar-height) - 40px);
+            overflow-y: auto;
+        }
+
+        .filter-group {
+            margin-bottom: 15px;
+        }
+
+        .filter-group label {
+            color: var(--dark-color);
+            font-weight: 500;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e1e1e1;
+            border-radius: 25px;
+            font-size: 14px;
+        }
+
+        #filterButton {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            width: 100%;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        #filterButton:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .reset-btn {
+            margin-top: 10px;
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            width: 100%;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            background-color: var(--dark-color);
+        }
+
+        .marker {
+            background-color: var(--primary-color);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .bloodbank-marker {
+            background-color: var(--accent-color);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            border: 2px solid white;
+        }
+
+        .mapboxgl-popup-content {
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .request-btn {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            width: 100%;
+            font-weight: 500;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .request-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .marker-legend {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="home.html">
+                <img src="logo.png" alt="Lifeline Logo" class="brand-logo">
+                <span>Lifeline</span>
+            </a>
+            <div class="ml-auto">
+                <a href="index.html" class="btn btn-outline-light mr-2">Home</a>
+                <button id="logoutBtn" class="btn btn-danger" style="display: none;">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Map and Filter Container -->
+    <div id="map"></div>
+    <div class="filter-container">
+        <div class="filter-group">
+            <label for="bloodTypeFilter">Blood Type:</label>
+            <select id="bloodTypeFilter">
+                <option value="all">All Types</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="location">Location:</label>
+            <input type="text" id="location" placeholder="Enter location">
+        </div>
+        <div class="filter-group">
+            <label for="radius">Radius (km):</label>
+            <input type="number" id="radius" placeholder="Enter radius">
+        </div>
+        <button id="filterButton" class="btn btn-danger btn-block">Apply Filter</button>
+        <button id="resetMapBtn" class="reset-btn">Reset Map View</button>
+    </div>
+
+    <!-- Legend for markers -->
+    <div class="marker-legend">
+        <div class="legend-item">
+            <span class="legend-dot" style="background-color: var(--primary-color);"></span>
+            <span>Blood Donors</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-dot" style="background-color: var(--accent-color);"></span>
+            <span>Blood Banks</span>
+        </div>
+    </div>
+
+    <script src='https://api.mapbox.com/mapbox-gl-js/v2.9.1/mapbox-gl.js'></script>
+    <script>
+        mapboxgl.accessToken = 'pk.eyJ1IjoicHJhaml0ayIsImEiOiJjbTJkZ3dnbnQwZ2V6MmtzYjJ0OHB1MXJlIn0.wDuuekeM9f2DONO7d1kylw';
+
+        // Initialize map
+        const map = new mapboxgl.Map({
+            container: 'map',
+            style: 'mapbox://styles/mapbox/streets-v11',
+            center: [78.9629, 20.5937], // Center of India
+            zoom: 4
+        });
+
+        let markers = [];  // Store markers for cleanup
+        let donors = [];
+        let bloodBanks = [];
+
+        // Function to add markers for donors
+        async function addDonorMarkers() {
+            try {
+                // Clear existing markers
+                markers.forEach(marker => marker.remove());
+                markers = [];
+
+                const response = await fetch('http://localhost:3003/donors');
+                const donors = await response.json();
+
+                donors.forEach(donor => {
+                    // Create marker element
+                    const el = document.createElement('div');
+                    el.className = 'marker';
+
+                    // Create popup with request blood button and email link
+                    const popup = new mapboxgl.Popup({ offset: 25 })
+                        .setHTML(
+                            `<div style="padding: 10px;">
+                                <h3>${donor.name}</h3>
+                                <p>Blood Group: ${donor.bloodGroup}</p>
+                                <p>Contact: ${donor.contact}</p>
+                                <p>Address: ${donor.address}</p>
+                                <p><a href="mailto:${donor.email}" style="color: #0066cc; text-decoration: underline;">
+                                    ${donor.email}
+                                </a></p>
+                                <button onclick="requestBlood('${donor._id}')" 
+                                        class="request-btn">
+                                    Request Blood
+                                </button>
+                            </div>`
+                        );
+
+                    // Add marker to map
+                    const marker = new mapboxgl.Marker(el)
+                        .setLngLat([donor.longitude, donor.latitude])
+                        .setPopup(popup)
+                        .addTo(map);
+
+                    // Store marker reference
+                    markers.push(marker);
+                });
+
+                // Fit map to show all markers
+                if (donors.length > 0) {
+                    const bounds = new mapboxgl.LngLatBounds();
+                    donors.forEach(donor => {
+                        bounds.extend([donor.longitude, donor.latitude]);
+                    });
+                    map.fitBounds(bounds, { padding: 50 });
+                }
+
+            } catch (error) {
+                console.error('Error loading donors:', error);
+            }
+        }
+
+        // Function to add blood bank markers
+        async function addBloodBankMarkers() {
+            try {
+                const response = await fetch('bloodbanks.json');
+                if (!response.ok) {
+                    throw new Error('Failed to load blood banks data');
+                }
+                const bloodBanks = await response.json();
+                console.log('Loaded blood banks:', bloodBanks); // Debug log
+
+                bloodBanks.forEach(bank => {
+                    if (bank.latitude && bank.longitude) {
+                        const el = document.createElement('div');
+                        el.className = 'bloodbank-marker';
+
+                        const popup = new mapboxgl.Popup({ offset: 25 })
+                            .setHTML(
+                                `<div style="padding: 15px;">
+                                    <h3 style="color: var(--dark-color); margin-bottom: 10px;">${bank.name}</h3>
+                                    <p><strong>Address:</strong> ${bank.address}</p>
+                                    <p><strong>Contact:</strong> ${bank.contact}</p>
+                                </div>`
+                            );
+
+                        const marker = new mapboxgl.Marker(el)
+                            .setLngLat([bank.longitude, bank.latitude])
+                            .setPopup(popup)
+                            .addTo(map);
+
+                        markers.push(marker);
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading blood banks:', error);
+            }
+        }
+
+        // Update map load event handler
+        map.on('load', () => {
+            addDonorMarkers();
+            addBloodBankMarkers(); // This will now fetch from bloodbanks.json
+        });
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            function toRad(x) {
+                return x * Math.PI / 180;
+            }
+
+            const R = 6371; // Radius of the Earth in km
+            const dLat = toRad(lat2 - lat1);
+            const dLon = toRad(lon2 - lon1);
+
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c; // Distance in km
+        }
+
+        function applyFilters() {
+            const bloodType = document.getElementById('bloodTypeFilter').value;
+            const location = document.getElementById('location').value;
+            const radius = document.getElementById('radius').value;
+
+            // Remove existing markers
+            markers.forEach(marker => marker.remove());
+            markers = [];
+
+            // Fetch all donors again
+            fetch('http://localhost:3003/donors')
+                .then(response => response.json())
+                .then(donors => {
+                    // Filter by blood type
+                    let filteredDonors = donors;
+                    if (bloodType !== 'all') {
+                        filteredDonors = donors.filter(donor => donor.bloodGroup === bloodType);
+                    }
+
+                    // If location and radius are provided, filter by distance
+                    if (location && radius) {
+                        // First geocode the entered location
+                        const geocodeUrl = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(location)}.json?access_token=${mapboxgl.accessToken}`;
+
+                        fetch(geocodeUrl)
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.features && data.features.length > 0) {
+                                    const searchLocation = data.features[0].center; // [lng, lat]
+
+                                    // Filter donors within radius
+                                    filteredDonors = filteredDonors.filter(donor => {
+                                        const distance = calculateDistance(
+                                            searchLocation[1], // latitude
+                                            searchLocation[0], // longitude
+                                            donor.latitude,
+                                            donor.longitude
+                                        );
+                                        return distance <= parseFloat(radius);
+                                    });
+
+                                    // Add markers for filtered donors
+                                    addFilteredDonorMarkers(filteredDonors);
+
+                                    // Fit map to filtered markers
+                                    if (filteredDonors.length > 0) {
+                                        const bounds = new mapboxgl.LngLatBounds();
+                                        filteredDonors.forEach(donor => {
+                                            bounds.extend([donor.longitude, donor.latitude]);
+                                        });
+                                        map.fitBounds(bounds, { padding: 50 });
+                                    }
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error geocoding location:', error);
+                                alert('Could not find the specified location');
+                            });
+                    } else {
+                        // If no location filter, just add markers for blood type filtered donors
+                        addFilteredDonorMarkers(filteredDonors);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching donors:', error);
+                    alert('Error fetching donors');
+                });
+        }
+
+        function addFilteredDonorMarkers(donors) {
+            donors.forEach(donor => {
+                // Create marker element
+                const el = document.createElement('div');
+                el.className = 'marker';
+
+                // Create popup
+                const popup = new mapboxgl.Popup({ offset: 25 })
+                    .setHTML(
+                        `<div style="padding: 10px;">
+                            <h3>${donor.name}</h3>
+                            <p>Blood Group: ${donor.bloodGroup}</p>
+                            <p>Contact: ${donor.contact}</p>
+                            <p>Address: ${donor.address}</p>
+                            <p><a href="mailto:${donor.email}" style="color: #0066cc; text-decoration: underline;">
+                                ${donor.email}
+                            </a></p>
+                            <button onclick="requestBlood('${donor._id}')" 
+                                    class="request-btn">
+                                Request Blood
+                            </button>
+                        </div>`
+                    );
+
+                // Add marker to map
+                const marker = new mapboxgl.Marker(el)
+                    .setLngLat([donor.longitude, donor.latitude])
+                    .setPopup(popup)
+                    .addTo(map);
+
+                // Store marker reference
+                markers.push(marker);
+            });
+        }
+
+        function requestBlood(donorId) {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Please log in to request blood');
+                window.location.href = 'login.html';
+                return;
+            }
+            window.location.href = `request-blood.html?donorId=${donorId}`;
+        }
+
+        // Update reset map function
+        function resetMapView() {
+            // Clear filters
+            document.getElementById('bloodTypeFilter').value = 'all';
+            document.getElementById('location').value = '';
+            document.getElementById('radius').value = '';
+
+            // Reset markers
+            markers.forEach(marker => marker.remove());
+            markers = [];
+
+            // Reload all donors and blood banks
+            addDonorMarkers();
+            addBloodBankMarkers(); // Add blood banks back to the map
+
+            // Reset map to India view
+            map.flyTo({
+                center: [78.9629, 20.5937],
+                zoom: 4,
+                essential: true
+            });
+        }
+
+        // Add event listener for reset button
+        document.getElementById('resetMapBtn').addEventListener('click', resetMapView);
+        document.getElementById('filterButton').addEventListener('click', applyFilters);
+        document.getElementById('bloodTypeFilter').addEventListener('change', applyFilters);
+    </script>
+</body>
+
+</html>

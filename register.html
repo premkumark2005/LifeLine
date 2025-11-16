@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register as Donor - Lifeline</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="home.html">
+                <img src="logo.png" alt="Lifeline Logo" class="brand-logo">
+                <span>Lifeline</span>
+            </a>
+            <div class="ml-auto">
+                <button id="logoutBtn" class="btn btn-danger" style="display: none;">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Register Section -->
+    <main class="register-section">
+        <div class="container">
+            <div class="register-card">
+                <h2 class="text-center mb-4">Register as Donor</h2>
+                <form id="donorForm">
+                    <div class="form-group">
+                        <label for="bloodType">Blood Type</label>
+                        <select class="form-control" id="bloodType" name="bloodType" required>
+                            <option value="">Select Blood Type</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">Donor's Address</label>
+                        <input type="text" class="form-control" id="address" name="address" placeholder="Enter your address" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contact">Contact Number</label>
+                        <input type="tel" class="form-control" id="contact" name="contact" placeholder="Enter your contact number" required>
+                    </div>
+
+                    <input type="hidden" id="name" name="name">
+                    <input type="hidden" id="email" name="email">
+
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary">Register as Donor</button>
+                        <button type="button" class="btn btn-secondary mt-2" onclick="window.location.href='index.html'">Back to Home</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-section">
+        <div class="container text-center">
+            <p>&copy; 2025 Lifeline: Blood Connect. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Please log in to register as a donor');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Add loading state
+            const form = document.getElementById('donorForm');
+            form.style.opacity = '0.5';
+
+            fetch('http://localhost:3003/user-profile', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(async response => {
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || data.details || 'Failed to fetch user data');
+                }
+                return data;
+            })
+            .then(data => {
+                if (data.email && data.username) {
+                    document.getElementById('email').value = data.email;
+                    document.getElementById('name').value = data.username;
+                    form.style.opacity = '1';
+                } else {
+                    throw new Error('Invalid user data received');
+                }
+            })
+            .catch(error => {
+                console.error('Error details:', error);
+                alert('Error fetching user data: ' + error.message);
+                localStorage.removeItem('token');
+                window.location.href = 'login.html';
+            });
+        });
+
+        document.getElementById('donorForm').addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Please log in to register as a donor');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                // Get form data
+                const bloodType = document.getElementById('bloodType').value;
+                const address = document.getElementById('address').value;
+                const contact = document.getElementById('contact').value;
+
+                if (!bloodType || !address || !contact) {
+                    throw new Error('Please fill in all required fields');
+                }
+
+                // Show loading state
+                const submitButton = this.querySelector('button[type="submit"]');
+                submitButton.disabled = true;
+                submitButton.textContent = 'Registering...';
+
+                const registerResponse = await fetch('http://localhost:3003/donors', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        bloodType,
+                        address,
+                        contact
+                    })
+                });
+
+                const data = await registerResponse.json();
+                console.log('Server response:', data);  // Debug log
+                
+                if (!registerResponse.ok) {
+                    throw new Error(data.error || data.message || 'Error registering as donor');
+                }
+
+                alert('Registered as a donor successfully!');
+                window.location.href = 'success.html';
+
+            } catch (error) {
+                console.error('Registration error:', error);
+                alert('Error registering as a donor: ' + error.message);
+                
+                if (error.message.includes('token')) {
+                    localStorage.removeItem('token');
+                    window.location.href = 'login.html';
+                }
+            } finally {
+                // Reset loading state
+                const submitButton = this.querySelector('button[type="submit"]');
+                submitButton.disabled = false;
+                submitButton.textContent = 'Register as Donor';
+            }
+        });
+    </script>
+</body>
+</html>

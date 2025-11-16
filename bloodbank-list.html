@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Banks - Lifeline</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="home.html">
+                <img src="logo.png" alt="Lifeline Logo" class="brand-logo">
+                <span>Lifeline</span>
+            </a>
+            <div class="ml-auto">
+                <a href="index.html" class="btn btn-outline-light mr-2">Home</a>
+                <a href="add-bloodbank.html" class="btn btn-success mr-2">Add Blood Bank</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Blood Banks List Section -->
+    <main class="content-section">
+        <div class="container">
+            <div class="section-header text-center">
+                <h1 class="section-title">Registered Blood Banks</h1>
+                <div class="section-divider"></div>
+            </div>
+            
+            <div id="bloodBanksList" class="row">
+                <!-- Blood banks will be loaded here -->
+                <div class="col-12 text-center">
+                    <p>Loading blood banks...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-section">
+        <div class="container text-center">
+            <p>&copy; 2025 Lifeline: Blood Connect. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        async function loadBloodBanks() {
+            try {
+                const response = await fetch('http://localhost:3003/bloodbanks');
+                const bloodBanks = await response.json();
+                
+                const container = document.getElementById('bloodBanksList');
+                
+                if (!bloodBanks || bloodBanks.length === 0) {
+                    container.innerHTML = `
+                        <div class="col-12 text-center">
+                            <p>No blood banks registered yet.</p>
+                            <a href="add-bloodbank.html" class="btn btn-primary">Add Blood Bank</a>
+                        </div>`;
+                    return;
+                }
+
+                container.innerHTML = bloodBanks.map(bank => `
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h3 class="card-title">${bank.name}</h3>
+                                <p class="card-text"><strong>Address:</strong> ${bank.address}</p>
+                                <p class="card-text"><strong>Contact:</strong> ${bank.contact}</p>
+                                <a href="https://www.google.com/maps?q=${bank.latitude},${bank.longitude}" 
+                                   target="_blank" 
+                                   class="btn btn-primary">
+                                    View on Map
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                console.error('Error loading blood banks:', error);
+                document.getElementById('bloodBanksList').innerHTML = `
+                    <div class="col-12 text-center">
+                        <p class="text-danger">Error loading blood banks. Please try again later.</p>
+                    </div>`;
+            }
+        }
+
+        // Load blood banks when page loads
+        document.addEventListener('DOMContentLoaded', loadBloodBanks);
+    </script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Lifeline</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="home.html">
+                <img src="logo.png" alt="Lifeline Logo" class="brand-logo">
+                <span>Lifeline</span>
+            </a>
+            <div class="ml-auto">
+                <a href="index.html" class="btn btn-outline-light mr-2">Home</a>
+                <a href="donor-search.html" class="btn btn-outline-light mr-2">Search Donors</a>
+                <button id="logoutBtn" class="btn btn-danger">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <main class="dashboard-section">
+        <div class="container">
+            <div class="section-header text-center">
+                <h1 class="section-title">Dashboard</h1>
+                <div class="section-divider"></div>
+            </div>
+
+            <div class="dashboard-tabs">
+                <button type="button" class="tab-button active" onclick="showTab('received', event)">Received Requests</button>
+                <button type="button" class="tab-button" onclick="showTab('sent', event)">Sent Requests</button>
+            </div>
+
+            <div id="receivedRequests" class="tab-content">
+                <h2 class="tab-title">Requests Received</h2>
+                <div id="receivedContainer" class="requests-container">
+                    <div class="no-requests">Loading requests...</div>
+                </div>
+            </div>
+
+            <div id="sentRequests" class="tab-content" style="display: none;">
+                <h2 class="tab-title">Requests Sent</h2>
+                <div id="sentContainer" class="requests-container">
+                    <div class="no-requests">Loading requests...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-section">
+        <div class="container text-center">
+            <p>&copy; 2025 Lifeline: Blood Connect. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+        function showTab(tabName, event) {
+            // Update button states
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+
+            // Show/hide content
+            document.getElementById('receivedRequests').style.display = tabName === 'received' ? 'block' : 'none';
+            document.getElementById('sentRequests').style.display = tabName === 'sent' ? 'block' : 'none';
+        }
+
+        async function loadReceivedRequests() {
+            const token = localStorage.getItem('token');
+            try {
+                const response = await fetch('http://localhost:3003/donor-requests', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                
+                const container = document.getElementById('receivedContainer');
+                if (!Array.isArray(data) || data.length === 0) {
+                    container.innerHTML = '<div class="no-requests">No requests received.</div>';
+                    return;
+                }
+
+                container.innerHTML = data.map(request => `
+                    <div class="request-card">
+                        <div class="request-header">
+                            <div>
+                                <h3>Request from ${request.requesterId.username}</h3>
+                                <p>Email: ${request.requesterId.email}</p>
+                            </div>
+                            <span class="urgency ${request.urgency}">${request.urgency}</span>
+                        </div>
+                        <div class="request-details">
+                            <p>Required Units: ${request.requiredUnits}</p>
+                            <p>Message: ${request.message}</p>
+                            <p>Status: <span class="status-badge status-${request.status.toLowerCase()}">${request.status}</span></p>
+                            <p>Requested on: ${new Date(request.createdAt).toLocaleString()}</p>
+                        </div>
+                        ${request.status === 'pending' ? `
+                            <div class="request-actions">
+                                <button class="accept-btn" onclick="updateRequestStatus('${request._id}', 'accepted')">Accept</button>
+                                <button class="reject-btn" onclick="updateRequestStatus('${request._id}', 'rejected')">Reject</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading received requests:', error);
+                // Don't show error message, just show no requests
+                document.getElementById('receivedContainer').innerHTML = 
+                    '<div class="no-requests">No requests received.</div>';
+            }
+        }
+
+        async function loadSentRequests() {
+            const token = localStorage.getItem('token');
+            try {
+                const response = await fetch('http://localhost:3003/seeker-requests', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+
+                const container = document.getElementById('sentContainer');
+                if (!Array.isArray(data) || data.length === 0) {
+                    container.innerHTML = '<div class="no-requests">No requests sent.</div>';
+                    return;
+                }
+
+                container.innerHTML = data.map(request => `
+                    <div class="request-card">
+                        <div class="request-header">
+                            <div>
+                                <h3>Request to ${request.donorId ? request.donorId.name : 'Unknown Donor'}</h3>
+                                <p>Donor Contact: ${request.donorId ? request.donorId.contact : 'N/A'}</p>
+                                <p>Donor Email: ${request.donorId ? request.donorId.email : 'N/A'}</p>
+                            </div>
+                            <span class="urgency ${request.urgency}">${request.urgency}</span>
+                        </div>
+                        <div class="request-details">
+                            <p>Required Units: ${request.requiredUnits}</p>
+                            <p>Your Message: ${request.message}</p>
+                            <p>Status: <span class="status-badge status-${request.status.toLowerCase()}">${request.status}</span></p>
+                            <p>Requested on: ${new Date(request.createdAt).toLocaleString()}</p>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading sent requests:', error);
+                // Don't show error message, just show no requests
+                document.getElementById('sentContainer').innerHTML = 
+                    '<div class="no-requests">No requests sent.</div>';
+            }
+        }
+
+        async function updateRequestStatus(requestId, status) {
+            const token = localStorage.getItem('token');
+            try {
+                const response = await fetch(`http://localhost:3003/blood-request/${requestId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to update request status');
+                }
+
+                alert(`Request ${status} successfully`);
+                loadReceivedRequests(); // Reload the requests
+            } catch (error) {
+                console.error('Error updating request:', error);
+                alert('Failed to update request status');
+            }
+        }
+
+        // Load both types of requests when page loads
+        loadReceivedRequests();
+        loadSentRequests();
+
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('username');
+            window.location.href = 'home.html';
+        });
+    </script>
+</body>
+</html>
